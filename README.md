@@ -36,6 +36,7 @@ cybersecurity-portfolio/
 │   │   └── Broken-Brute-Force-Protection/
 │   │       ├── README.md
 │   │       └── brute_lab.py
+│   │       └── senhas.txt
 │   │
 │   ├── Access-Control/
 │   └── SQL-Injection/
