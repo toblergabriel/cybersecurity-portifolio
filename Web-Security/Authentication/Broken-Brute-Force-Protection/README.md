@@ -1,12 +1,12 @@
-PortSwigger — Broken Brute-Force Protection, IP Block
+# PortSwigger — Broken Brute-Force Protection, IP Block
 
-Overview
+## Overview
 
-This repository documents my solution to the Broken Brute-Force Protection, IP Block lab from PortSwigger Web Security Academy.
+This repository documents my solution to the **Broken Brute-Force Protection, IP Block** lab from PortSwigger Web Security Academy.
 
 The lab demonstrates how flawed brute-force protection mechanisms can allow an attacker to continue password-guessing attempts despite an IP-based blocking mechanism.
 
-Vulnerability
+## Vulnerability
 
 The application implements a protection mechanism that temporarily blocks login attempts after multiple failed authentication attempts.
 
@@ -14,26 +14,21 @@ However, the mechanism contains a logic flaw: successfully logging into a differ
 
 This makes it possible to alternate between login attempts against the target account and successful authentication with a valid account.
 
-Methodology
+## Methodology
 
-Analyzed the login functionality using Burp Suite.
+1. Analyzed the login functionality using Burp Suite.
+2. Identified the application's brute-force protection behavior.
+3. Observed that repeated failed attempts triggered temporary blocking.
+4. Tested whether a successful login using another account affected the failed-attempt counter.
+5. Confirmed that logging in with the valid `wiener` account reset the counter.
+6. Automated the process with Python using the `requests` library.
+7. Identified the target account's password within the provided lab wordlist.
 
-Identified the application's brute-force protection behavior.
-
-Observed that repeated failed attempts triggered temporary blocking.
-
-Tested whether a successful login using another account affected the failed-attempt counter.
-
-Confirmed that logging in with the valid wiener account reset the counter.
-
-Automated the process with Python using the requests library.
-
-Identified the target account's password within the provided lab wordlist.
-
-Proof of Concept
+## Proof of Concept
 
 The following script automates the process in the authorized PortSwigger lab environment.
 
+```python
 import requests
 import time
 
@@ -65,7 +60,7 @@ for attempt, password in enumerate(passwords, start=1):
     if target_response.status_code == 302:
         if "id=carlos" in target_response.headers.get("Location", ""):
             print("[+] PASSWORD FOUND!")
-            print(f"[+] Username: carlos")
+            print("[+] Username: carlos")
             print(f"[+] Password: {password}")
             break
 
@@ -76,56 +71,49 @@ for attempt, password in enumerate(passwords, start=1):
         break
 
     time.sleep(1)
+```
 
-Note: Replace YOUR-LAB with the hostname of your own active PortSwigger lab. The credentials and endpoints above are specific to the educational lab.
+**Note:** Replace `YOUR-LAB` with the hostname of your own active PortSwigger lab. The credentials and endpoints above are specific to the educational lab.
 
-Results
+## Results
 
-<details> <summary>Successful exploitation</summary>
+### Successful Exploitation
 
-Target account: carlos
+| Attribute | Result |
+|---|---|
+| Target account | Carlos |
+| Password discovered | `trustno1` |
+| Passwords tested | 34 |
+| Valid account used to reset the counter | `wiener` |
+| Result | Successful |
 
-Valid password found: trustno1
+The automation successfully identified Carlos's password after 34 attempts.
 
-Password attempts: 34
+This confirmed that the authentication protection could be bypassed by resetting the failed-attempt counter through successful authentication with another account.
 
-Valid account used to reset the counter: wiener
-
-The lab was successfully completed.
-
-</details>
-
-Impact
+## Impact
 
 In a real-world application, this type of vulnerability could weaken brute-force protections and increase the risk of account compromise.
 
 An attacker may be able to continue guessing passwords despite the application's intended blocking mechanism.
 
-Recommended Mitigations
+## Recommended Mitigations
 
-Track failed login attempts per account, not only by IP address.
+- Track failed login attempts per account, not only by IP address.
+- Avoid resetting one user's failed-attempt counter when another user successfully authenticates.
+- Implement progressive delays and rate limiting.
+- Monitor suspicious authentication patterns.
+- Implement Multi-Factor Authentication (MFA).
 
-Avoid resetting one user's failed-attempt counter when another user successfully authenticates.
+## Key Learnings
 
-Implement progressive delays and rate limiting.
+- Understanding authentication logic flaws.
+- Identifying weaknesses in brute-force protection.
+- Analyzing HTTP login requests and responses.
+- Automating authentication tests with Python.
+- Understanding how session and account state can affect security controls.
 
-Monitor suspicious authentication patterns.
-
-Implement Multi-Factor Authentication (MFA).
-
-Key Learnings
-
-Understanding authentication logic flaws.
-
-Identifying weaknesses in brute-force protection.
-
-Analyzing HTTP login requests and responses.
-
-Automating authentication tests with Python.
-
-Understanding how session and account state can affect security controls.
-
-Disclaimer
+## Disclaimer
 
 This demonstration was performed exclusively in an authorized PortSwigger Web Security Academy lab environment.
 
