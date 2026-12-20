@@ -118,3 +118,18 @@ An attacker may be able to continue guessing passwords despite the application's
 This demonstration was performed exclusively in an authorized PortSwigger Web Security Academy lab environment.
 
 This code is intended for educational purposes and authorized security testing only.
+
+## Running the Automation Script
+
+The lab includes a Python script that automates the authentication testing process.
+
+### Requirements
+
+- Python 3
+- Requests library
+- An active PortSwigger Web Security Academy lab instance
+
+Install the required dependency:
+
+```bash
+python3 -m pip install requests

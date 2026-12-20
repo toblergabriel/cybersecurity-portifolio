@@ -1,7 +1,8 @@
+import os
 import requests
 import time
 
-LAB = "https://0a7800be034121b283c8ab2c00d000c5.web-security-academy.net"
+LAB = os.getenv("LAB_URL", "https://YOUR-LAB.web-security-academy.net")
 
 WORDLIST = "senhas.txt"
 
